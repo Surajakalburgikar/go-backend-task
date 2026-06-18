@@ -9,4 +9,5 @@ import (
 // SetupRoutes registers handlers for the application.
 func SetupRoutes(app *fiber.App, userHandler *handler.UserHandler) {
 	app.Post("/users", userHandler.CreateUser)
+	app.Get("/users/:id", userHandler.GetUserByID)
 }
