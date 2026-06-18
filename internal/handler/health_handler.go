@@ -23,6 +23,14 @@ type HealthResponse struct {
 }
 
 // HealthCheck handles GET /health and pings the database.
+// @Summary API Health Status
+// @Description Verifies API health and checks connection availability for database.
+// @Tags health
+// @Accept json
+// @Produce json
+// @Success 200 {object} HealthResponse
+// @Failure 503 {object} HealthResponse
+// @Router /health [get]
 func (h *HealthHandler) HealthCheck(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.UserContext(), 2*time.Second)
 	defer cancel()

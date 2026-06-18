@@ -30,6 +30,16 @@ func NewUserHandler(svc service.UserService) *UserHandler {
 }
 
 // CreateUser handles POST /users
+// @Summary Create a new user
+// @Description Creates a new user record with validation (whitespace trimming, date formatting).
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param request body models.CreateUserRequest true "User request body"
+// @Success 201 {object} models.UserResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /users [post]
 func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 	var req models.CreateUserRequest
 
@@ -81,6 +91,17 @@ func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 }
 
 // GetUserByID handles GET /users/:id
+// @Summary Retrieve user by ID
+// @Description Fetches a user record and dynamically calculates their age.
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path int true "User ID"
+// @Success 200 {object} models.UserWithAgeResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /users/{id} [get]
 func (h *UserHandler) GetUserByID(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 	id, err := strconv.Atoi(idParam)
@@ -101,6 +122,18 @@ func (h *UserHandler) GetUserByID(c *fiber.Ctx) error {
 }
 
 // UpdateUser handles PUT /users/:id
+// @Summary Update an existing user
+// @Description Updates user details by ID. Checks if user exists first to guarantee 404 behavior.
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path int true "User ID"
+// @Param request body models.UpdateUserRequest true "User update details"
+// @Success 200 {object} models.UserResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /users/{id} [put]
 func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 	id, err := strconv.Atoi(idParam)
@@ -155,6 +188,17 @@ func (h *UserHandler) UpdateUser(c *fiber.Ctx) error {
 }
 
 // DeleteUser handles DELETE /users/:id
+// @Summary Delete user by ID
+// @Description Deletes a user record by ID.
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path int true "User ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /users/{id} [delete]
 func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 	idParam := c.Params("id")
 	id, err := strconv.Atoi(idParam)
@@ -176,6 +220,17 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 }
 
 // ListUsers handles GET /users
+// @Summary List all users with pagination
+// @Description Retrieves all users, paginated by page and limit parameters, with dynamic age calculation.
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param page query int false "Page number (default: 1)"
+// @Param limit query int false "Items per page (default: 10, max: 100)"
+// @Success 200 {object} models.PaginatedUsersResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /users [get]
 func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 	pageStr := c.Query("page", "1")
 	limitStr := c.Query("limit", "10")

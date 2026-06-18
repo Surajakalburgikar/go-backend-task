@@ -22,6 +22,11 @@ import (
 	"go.uber.org/zap"
 )
 
+// @title User Management API
+// @version 1.0
+// @description Production-ready User Management REST API built with Go, Fiber, SQLC, and PostgreSQL.
+// @host localhost:8080
+// @BasePath /
 func main() {
 	// 1. Load configuration
 	cfg, err := config.LoadConfig()
