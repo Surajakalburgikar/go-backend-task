@@ -1,0 +1,12 @@
+package routes
+
+import (
+	"go-backend-task/internal/handler"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+// SetupRoutes registers handlers for the application.
+func SetupRoutes(app *fiber.App, userHandler *handler.UserHandler) {
+	app.Post("/users", userHandler.CreateUser)
+}

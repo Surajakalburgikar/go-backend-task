@@ -3,15 +3,20 @@ package main
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
 	"go-backend-task/config"
+	"go-backend-task/db/sqlc"
+	"go-backend-task/internal/handler"
 	"go-backend-task/internal/logger"
+	"go-backend-task/internal/repository"
+	"go-backend-task/internal/routes"
+	"go-backend-task/internal/service"
 
+	"github.com/gofiber/fiber/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/zap"
 )
@@ -38,7 +43,6 @@ func main() {
 
 	logger.Log.Info("Connecting to PostgreSQL pool...", zap.String("host", cfg.DBHost), zap.Int("port", cfg.DBPort))
 
-	// Establish connection pool with a timeout context
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
@@ -48,41 +52,47 @@ func main() {
 	}
 	defer dbPool.Close()
 
-	// Ping database to verify connection
 	if err := dbPool.Ping(ctx); err != nil {
 		logger.Log.Fatal("Database ping failed. Database is unavailable on startup.", zap.Error(err))
 	}
 
 	logger.Log.Info("Successfully connected to PostgreSQL")
 
-	// Setup channel to listen for interrupt/termination signals
-	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	// 4. Initialize Database, Repository, Service, and Handler
+	queries := db.New(dbPool)
+	userRepo := repository.NewSQLCUserRepository(queries)
+	userSvc := service.NewUserService(userRepo)
+	userHandler := handler.NewUserHandler(userSvc)
 
-	// Simple HTTP server placeholder to test graceful shutdown block
-	serverAddr := ":" + cfg.AppPort
-	srv := &http.Server{
-		Addr: serverAddr,
-	}
+	// 5. Initialize Fiber App
+	app := fiber.New(fiber.Config{
+		DisableStartupMessage: true, // We will print our own log
+		// Limit request body size to 1MB as required by production-ready baseline
+		BodyLimit: 1 * 1024 * 1024,
+	})
 
+	// 6. Setup Routes
+	routes.SetupRoutes(app, userHandler)
+
+	// 7. Start the server
 	go func() {
 		logger.Log.Info("Starting server...", zap.String("port", cfg.AppPort))
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := app.Listen(":" + cfg.AppPort); err != nil {
 			logger.Log.Fatal("Server listen failed", zap.Error(err))
 		}
 	}()
 
-	// Block until a signal is received
+	// 8. Graceful shutdown
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
 	sig := <-sigChan
 	logger.Log.Info("Received shutdown signal", zap.String("signal", sig.String()))
 
-	// Context for graceful shutdown
-	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer shutdownCancel()
-
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		logger.Log.Error("Server shutdown failed", zap.Error(err))
+	// Context for graceful shutdown (giving Fiber 10 seconds to finish in-flight requests)
+	if err := app.ShutdownWithTimeout(10 * time.Second); err != nil {
+		logger.Log.Error("Fiber graceful shutdown failed", zap.Error(err))
 	} else {
-		logger.Log.Info("Server stopped gracefully")
+		logger.Log.Info("Fiber server stopped gracefully")
 	}
 }
