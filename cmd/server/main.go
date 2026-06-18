@@ -59,11 +59,12 @@ func main() {
 
 	logger.Log.Info("Successfully connected to PostgreSQL")
 
-	// 4. Initialize Database, Repository, Service, and Handler
+	// 4. Initialize Database, Repository, Service, and Handlers
 	queries := db.New(dbPool)
 	userRepo := repository.NewSQLCUserRepository(queries)
 	userSvc := service.NewUserService(userRepo)
 	userHandler := handler.NewUserHandler(userSvc)
+	healthHandler := handler.NewHealthHandler(dbPool)
 
 	// 5. Initialize Fiber App
 	app := fiber.New(fiber.Config{
@@ -78,7 +79,7 @@ func main() {
 	app.Use(middleware.Logger())
 
 	// 6. Setup Routes
-	routes.SetupRoutes(app, userHandler)
+	routes.SetupRoutes(app, userHandler, healthHandler)
 
 	// 7. Start the server
 	go func() {
