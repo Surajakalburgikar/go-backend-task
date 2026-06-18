@@ -1,0 +1,23 @@
+# Binaries and template matching
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+out/
+
+# Env files
+.env
+
+# Go build files
+go-backend-task
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
