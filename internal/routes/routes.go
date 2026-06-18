@@ -12,4 +12,5 @@ func SetupRoutes(app *fiber.App, userHandler *handler.UserHandler) {
 	app.Get("/users/:id", userHandler.GetUserByID)
 	app.Put("/users/:id", userHandler.UpdateUser)
 	app.Delete("/users/:id", userHandler.DeleteUser)
+	app.Get("/users", userHandler.ListUsers)
 }
