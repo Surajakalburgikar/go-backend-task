@@ -12,6 +12,7 @@ import (
 	"go-backend-task/db/sqlc"
 	"go-backend-task/internal/handler"
 	"go-backend-task/internal/logger"
+	"go-backend-task/internal/middleware"
 	"go-backend-task/internal/repository"
 	"go-backend-task/internal/routes"
 	"go-backend-task/internal/service"
@@ -70,6 +71,11 @@ func main() {
 		// Limit request body size to 1MB as required by production-ready baseline
 		BodyLimit: 1 * 1024 * 1024,
 	})
+
+	// Register Middleware
+	app.Use(middleware.RequestID())
+	app.Use(middleware.Recovery())
+	app.Use(middleware.Logger())
 
 	// 6. Setup Routes
 	routes.SetupRoutes(app, userHandler)
